@@ -1,0 +1,20 @@
+# the built binary
+/service-van-parts-inventory
+/service-van-parts-inventory.exe
+
+# the register — this is a firm's own stock, costs and technicians, never commit it
+*-data.json
+*-data.json.tmp-*
+van-stock*.csv
+purchase-order-*.csv
+job-parts-*.csv
+
+# scratch space for local runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

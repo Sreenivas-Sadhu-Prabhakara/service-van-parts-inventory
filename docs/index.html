@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Service-Van Parts Inventory · Open MSME</title>
+<meta name="description" content="A free, single-binary tool that keeps the spares in a service firm's workshop store and on every van in one append-only register. Balances are replayed from movements, reorder levels are set per van, purchase orders show their working and never double-order, and part labels carry a Code 128 barcode.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Van Parts Inventory <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · India and the Philippines</p>
+    <h1>Per-van parts stock for a service firm with more than one van</h1>
+    <p class="lede">The technician runs out of a capacitor halfway through a call and drives back for it. The owner cannot say what any van is carrying without walking out to it. This keeps the store and every van in one register, works out every balance by replaying what was recorded, and sets the reorder level per van — because the HVAC technician and the electrician do not carry the same things.</p>
+    <div class="who">
+      <span class="pill">Appliance · HVAC · electrical · plumbing · lift service firms</span>
+      <span class="pill">One binary, runs on your own machine</span>
+      <span class="pill">No statutory content — operational tool</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>It is a register of <em>movements</em>, not a table of quantities. Six things can happen to a part: it is <strong>received</strong> from a supplier, <strong>issued</strong> from the store onto a van, <strong>used on a job</strong>, <strong>returned</strong> to the store, <strong>transferred</strong> from one van to another, or <strong>written off</strong>. Every balance the tool shows — the store, each van, each part — is worked out by replaying those movements in the order they were recorded.</p>
+    <p><strong>There is no per-van quantity stored anywhere in the data file.</strong> That is the whole design. A stored number is a second copy of the truth, and the first time somebody corrects a movement, the number and the history disagree. Here there is nothing to disagree with: run the replay twice and you get the same answer, which is a test in the repository rather than a claim here.</p>
+
+    <h2>A worked example</h2>
+    <p>Ravi's van carries run capacitors. The store holds twenty; four go onto Van 1 on Monday morning; three are fitted on job JOB-1042 that afternoon.</p>
+    <pre>receipt     20 × CAP-45  into STORE
+issue        4 × CAP-45  STORE  → VAN-01
+consumption  3 × CAP-45  VAN-01       job JOB-1042
+
+replay →  STORE 16   ·   VAN-01 1</pre>
+    <p>Van 1 has a reorder level of 2 for this part, and a top-up level of 5. One on hand is at or below two, so the van reads <strong>below level</strong>, and the suggested order quantity is shown with its working:</p>
+    <pre>5 (top-up level) − 1 on hand − nothing on order = 4</pre>
+    <p>That order goes out. Nothing has arrived yet, so the van is still below its level — and the tool asked again suggests <strong>nothing</strong>, because the shortfall is already covered:</p>
+    <pre>5 (top-up level) − 1 on hand − 4 already on order (PO-0001) = 0.
+Nothing to order: what is outstanding on the open order already covers the shortfall.</pre>
+    <p>This is the defect that puts six months of capacitors in a van. A tool that looks only at stock on hand orders the same shortfall again every time somebody opens the screen, because the goods have not landed yet. Open orders are part of the arithmetic here, and that it does not double-order is a test, not an intention.</p>
+
+    <h2>What happens when the numbers cannot be true</h2>
+    <p>Suppose the next entry says five capacitors were fitted off Van 1, which the register says holds one. That is not a state a business can be in: physical stock does not go negative. It means a transfer, a receipt or an issue was never written down, or the entry is against the wrong van.</p>
+    <p>The tool does not permit the negative and does not quietly clamp it to nought. It refuses the entry, and says exactly this:</p>
+    <pre>Van 1 (VAN-01) does not hold the 5 × Run capacitor 45uF this entry
+takes out (used on a job, job JOB-1051): replaying the register shows
+1 on hand, 4 short. Physical stock cannot go negative, so a receipt,
+an issue or a transfer into VAN-01 has not been recorded, or the
+movement was recorded against the wrong van. Record the missing
+movement — this tool will not guess it.</pre>
+    <p>A data file edited outside the tool can still contain such a sequence. Then the replay reports it on a reconciliation screen, names the van and the shortfall, and <strong>withholds that balance</strong> — the van board shows a dash rather than a number, the stock value is not shown, and no order quantity is suggested for it. A wrong number with a currency symbol in front of it is worse than no number.</p>
+
+    <h2>Corrections, without an edit button</h2>
+    <p>The register is append-only. Nothing is edited, nothing is deleted, nothing is back-dated. A part booked to the wrong van is put right by recording a <em>new</em> entry that supersedes the original. Both stay in the register — the superseded one struck through, the correction showing what it corrects — and because balances are replayed, both vans come out right immediately.</p>
+    <p>The tool also refuses a correction that would make a <em>later</em> entry impossible. Correcting Monday's issue down from six to two, when five were used on Tuesday, is refused with Tuesday's van named: every later entry replays against the corrected balance, and the register will not be left holding a sequence that cannot have happened.</p>
+    <p>Two dates are kept apart on every entry: the day the person says it happened, and the moment the tool wrote it down. A part fitted on Friday and keyed in on Monday has both facts and neither pretends to be the other.</p>
+
+    <h2>Reorder levels belong to a van</h2>
+    <p>A reorder level here is per van <em>and</em> per part. Ravi on HVAC carries gas valves and capacitors; Suresh on electrical carries MCBs and junction boxes. One firm-wide level would either keep ordering valves for a van that never fits one, or leave the HVAC van on the electrician's allowance.</p>
+    <p>The state that matters most is the one that is easiest to get wrong. A part in a van with <strong>no reorder level set</strong> reads as <em>no level set</em>. It is counted separately on the van board, listed by name under the levels screen, and it raises no alert — because the tool has nothing to say about it. It is never reported as having enough. That silence, dressed up as sufficiency, is exactly the second trip this tool exists to prevent.</p>
+    <p>A level of <strong>nought</strong> is a real and different answer — order it when the last one goes — so it is kept apart from having no level at all.</p>
+
+    <h2>Scanning and labels</h2>
+    <p>A barcode scanner that plugs in as a keyboard types the part code straight into the scan box and presses Enter; typing it by hand does the same thing. The code is resolved against the parts list, and the answer is for the van you have selected: what is on it, what its level is, what is on order.</p>
+    <p>A code the register has never seen says so, in those words. It does not come back as an empty row that reads like nothing to worry about.</p>
+    <p>Each part prints a bin label: a <strong>Code 128</strong> barcode of the part code, with the part name and that van's reorder level above it, as an SVG you print at 100%. The payload is the part code and nothing else — no prefix, no embedded quantity — so what the scanner types is exactly what the parts list holds.</p>
+
+    <div class="note">
+      <p><strong>The barcode encoder has not been tested against a physical scanner.</strong> It implements Code 128 Code Set B — the symbology published as ISO/IEC 15417 — and the repository verifies what can be verified without a scanner: the 107-entry symbol table satisfies every structural rule of the symbology, five anchor patterns and a complete worked symbol match values computed outside the program, the modulo-103 check character matches independently computed values, and a decoder reads back everything the encoder produces and refuses a symbol with one module flipped. We did not buy a copy of the standard and we have no scanner to test against. Print a label and scan it with the reader you actually own before you rely on it.</p>
+    </div>
+
+    <h2>Money</h2>
+    <p>Part costs are held in <strong>whole paise or centavos</strong> — integer minor units, never a binary float — with the currency chosen on the settings screen and shown wherever a figure appears. A cost typed with more decimal places than the currency has is <strong>refused rather than rounded</strong>: nothing enters the register that nobody typed. Nothing in the tool divides money, so there is no rounding step anywhere; a job's parts cost is quantity times the unit cost stamped on the movement when it was recorded, summed as integers.</p>
+    <p>That stamp matters. What a job cost in parts is what those parts cost on the day they were fitted. Re-pricing history every time a supplier puts their prices up would quietly rewrite what every past job cost.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o service-van-parts-inventory .
+./service-van-parts-inventory
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or data file
+./service-van-parts-inventory -addr 127.0.0.1:9000 -data ~/van-stock.json
+
+# the checks
+gofmt -l . &amp;&amp; go vet ./... &amp;&amp; go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:20334/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+    <p>Start under <strong>Parts, vans &amp; data</strong>: add your store and your vans, or take the starter layout of a store and two vans and rename them. Then add the parts your vans actually carry. <strong>There is no parts list built in</strong>, and there is not going to be one: a list of part numbers invented by this tool would be a list of parts nobody stocks. Record what is on each van today as a receipt into the store followed by an issue onto the van, and set a reorder level for each part on each van.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>Balances replayed, never stored</h3>
+        <p>Every quantity is derived from the movement list. No per-van number sits in the data file waiting to drift, and running the replay twice gives the same answer.</p>
+      </div>
+      <div class="feat">
+        <h3>Append-only register</h3>
+        <p>No edit, no delete, no back-dating. A correction is a new entry superseding the original; both stay visible and the balances follow the correction.</p>
+      </div>
+      <div class="feat">
+        <h3>Stock that cannot go negative</h3>
+        <p>An impossible movement is refused with the van, the part and the shortfall named. A file already holding one has its balance withheld, not clamped.</p>
+      </div>
+      <div class="feat">
+        <h3>Per-van reorder levels</h3>
+        <p>Set per van and per part, with an optional top-up level. No level set reads as no level set — never as enough — and those parts are listed by name.</p>
+      </div>
+      <div class="feat">
+        <h3>Orders that show their working</h3>
+        <p>Target, less on hand, less what is outstanding on open orders — printed beside every line and frozen onto the order when it is placed.</p>
+      </div>
+      <div class="feat">
+        <h3>Receipts against the order</h3>
+        <p>What arrived is recorded against the line it was ordered on. Short shipments are fine; receiving more than was ordered is refused and says why.</p>
+      </div>
+      <div class="feat">
+        <h3>Scan a part</h3>
+        <p>Keyboard-wedge scanner or typing — same box. A code the register has never seen is reported as unknown, loudly, never as an empty result.</p>
+      </div>
+      <div class="feat">
+        <h3>Code 128 bin labels</h3>
+        <p>An SVG label per part carrying the code, the name and that van's level. Encoder written from the symbology's rules, structurally verified, scanner-untested.</p>
+      </div>
+      <div class="feat">
+        <h3>Job parts cost</h3>
+        <p>What each job consumed, at the cost the parts carried on the day they were fitted — and a corrected entry stays on the job and out of its total.</p>
+      </div>
+    </div>
+
+    <h2>What it deliberately does not do</h2>
+    <p>Four Open MSME tools already cover the ground next to this one, and this tool points at them rather than reimplementing them badly:</p>
+    <ul>
+      <li><strong>Batches, expiry, FIFO and FEFO</strong> — a capacitor has no shelf life. If your stock does, use <a href="https://sreenivas-sadhu-prabhakara.github.io/fifo-fefo-batch-expiry-inventory/">FIFO/FEFO Batch &amp; Expiry Inventory</a>.</li>
+      <li><strong>Working out what the levels should be</strong> from sales history — <a href="https://sreenivas-sadhu-prabhakara.github.io/khatam-reorder-predictor/">Khatam Reorder Predictor</a> and <a href="https://sreenivas-sadhu-prabhakara.github.io/par-level-reorder-supplier-order-pad/">Par-Level Reorder &amp; Supplier Order Pad</a>. The level here is a number you set, not one this tool predicts.</li>
+      <li><strong>Building a priced catalogue by scanning retail barcodes</strong> — <a href="https://sreenivas-sadhu-prabhakara.github.io/scancat-barcode-price-list/">ScanCat Barcode Price List</a>. This tool prints a label for a part code it already holds.</li>
+    </ul>
+    <p>It also does no demand forecasting, no supplier ordering over any network, no scheduling or invoicing, no multi-user or multi-device sync, and no stock valuation method — a part has one cost, and a movement keeps the cost the part had when it was recorded.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your parts, your vans, your technicians' names, your reorder levels, your purchase orders and every movement. It is written with owner-only permissions and written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had. Back it up by copying that one file. Anyone who can read that file on that machine can read all of it.</p>
+    <p>Nothing else leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font, and no connection to any supplier.</p>
+
+    <details class="assumptions">
+      <summary>Every convention this tool applies, and what it is based on</summary>
+      <p><strong>"At or below" is below.</strong> A part whose on-hand quantity equals its reorder level is reported as below it. That is this tool's convention; the interface says so and the arithmetic follows it consistently.</p>
+      <p><strong>The suggested quantity.</strong> Target, less on hand, less outstanding on open orders, floored at nought. The target is the top-up level if one is set, and the reorder level if not. All three terms are printed beside the line.</p>
+      <p><strong>An issue is store → van, a return is van → store, a transfer is van → van.</strong> The tool enforces the direction against the kind of location at each end, because a movement recorded in the wrong direction is a plausible-looking entry that balances to the wrong answer.</p>
+      <p><strong>A superseded entry contributes nothing; the entry that superseded it carries the corrected facts.</strong> An entry can be corrected once — correcting the correction is done against the live entry, not the original.</p>
+      <p><strong>Costs are not revalued.</strong> A movement keeps the unit cost the part had when the movement was recorded. Changing a part's cost changes what future movements are valued at, and nothing already recorded.</p>
+      <p><strong>Part codes are printable ASCII, up to 48 characters</strong>, so that every code the tool accepts is a code it can put on a Code 128 label. A code it could not label would be a code with no label, discovered at the printer.</p>
+      <p><strong>No parts data is shipped.</strong> There is no built-in catalogue of capacitors, valves or MCBs, no part numbers and no prices. Everything in the register is what the firm put there.</p>
+    </details>
+
+    <div class="note">
+      <p>This is an operational stock tool, not an accounting record. The movement register is a record of stock, not a book of account, and nothing in it has been designed against any accounting or tax requirement in either market. It knows only what you typed in: a movement nobody recorded does not exist, and a quantity typed wrongly stays wrong until it is corrected by a new entry.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

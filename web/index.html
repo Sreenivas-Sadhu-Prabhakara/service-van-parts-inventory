@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Service-Van Parts Inventory · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Van Parts Inventory <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Field service · India and the Philippines</p>
+    <h1>What is actually on each van this morning</h1>
+    <p class="lede">Stock in the store and on every van, worked out by replaying what was received, issued, used on a job, returned, transferred and written off. Reorder levels are set per van, because the HVAC technician and the electrician carry different things. Nothing is stored as a per-van quantity, so nothing can drift.</p>
+    <div class="who">
+      <span class="pill">Appliance, HVAC and electrical service firms with more than one van</span>
+      <span class="pill">Runs on your machine · nothing is sent anywhere</span>
+    </div>
+  </section>
+
+  <p class="recbanner" id="recbanner" hidden></p>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="van">Van or store <span class="hint">every balance and every reorder level is per location</span></label>
+      <select id="van"></select>
+    </div>
+    <div class="field">
+      <label for="who">Recorded by <span class="hint">goes on each entry you make in this session</span></label>
+      <div class="inp"><input type="text" id="who" placeholder="your name"></div>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="board" aria-pressed="true">Van board</button>
+    <button type="button" data-tab="scan" aria-pressed="false">Scan a part</button>
+    <button type="button" data-tab="move" aria-pressed="false">Record a movement</button>
+    <button type="button" data-tab="register" aria-pressed="false">Movement register</button>
+    <button type="button" data-tab="levels" aria-pressed="false">Reorder levels</button>
+    <button type="button" data-tab="orders" aria-pressed="false">Purchase orders</button>
+    <button type="button" data-tab="jobs" aria-pressed="false">Jobs</button>
+    <button type="button" data-tab="reconcile" aria-pressed="false">Reconciliation</button>
+    <button type="button" data-tab="setup" aria-pressed="false">Parts, vans &amp; data</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ---------------- van board ---------------- -->
+  <section class="panel" id="panel-board">
+    <div class="counts" id="board-counts"></div>
+    <div class="tablewrap">
+      <table class="board" id="board-table">
+        <thead><tr>
+          <th>Part</th><th class="num">On hand</th><th class="num">Reorder at</th>
+          <th>State</th><th class="num">On order</th><th class="num">Suggest</th><th>Working</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden></p>
+    <div class="btnrow">
+      <a class="btn ghost" id="board-csv" href="api/stock.csv">Download this board as CSV</a>
+    </div>
+  </section>
+
+  <!-- ---------------- scan ---------------- -->
+  <section class="panel" id="panel-scan" hidden>
+    <p class="hint">A barcode scanner that plugs in as a keyboard types the part code straight into this box and presses Enter. Typing the code by hand does exactly the same thing. The answer is for the van selected above.</p>
+    <div class="field">
+      <label for="scan-code">Part code</label>
+      <div class="inp"><input type="text" id="scan-code" placeholder="scan or type a part code" autocomplete="off"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="scan-go">Look it up</button>
+      <button class="btn ghost" type="button" id="scan-clear">Clear</button>
+    </div>
+    <div id="scan-result"></div>
+  </section>
+
+  <!-- ---------------- record a movement ---------------- -->
+  <section class="panel" id="panel-move" hidden>
+    <p class="hint">Every entry is added to the register and never edited or deleted afterwards. A mistake is put right by recording a correction that supersedes the original, which stays visible, struck through.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="m-kind">What happened</label>
+        <select id="m-kind"></select>
+      </div>
+      <div class="field">
+        <label for="m-date">Day it happened <span class="hint">not the day you typed it in</span></label>
+        <div class="inp"><input type="date" id="m-date"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="m-part">Part</label>
+        <select id="m-part"></select>
+      </div>
+      <div class="field">
+        <label for="m-qty">How many</label>
+        <div class="inp"><input type="number" id="m-qty" min="1" step="1" value="1"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" id="m-from-field">
+        <label for="m-from">Out of</label>
+        <select id="m-from"></select>
+      </div>
+      <div class="field" id="m-to-field">
+        <label for="m-to">Into</label>
+        <select id="m-to"></select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field" id="m-job-field">
+        <label for="m-job">Job reference <span class="hint">the number on your own job card</span></label>
+        <div class="inp"><input type="text" id="m-job" placeholder="JOB-1042"></div>
+      </div>
+      <div class="field" id="m-reason-field">
+        <label for="m-reason">Reason</label>
+        <div class="inp"><input type="text" id="m-reason" placeholder="why"></div>
+      </div>
+    </div>
+    <div class="field" id="m-supersedes-field">
+      <label for="m-supersedes">Corrects which entry <span class="hint">leave empty unless this entry replaces an earlier one</span></label>
+      <select id="m-supersedes"></select>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="m-save">Record it</button>
+    </div>
+    <p class="hint" id="m-explain"></p>
+  </section>
+
+  <!-- ---------------- register ---------------- -->
+  <section class="panel" id="panel-register" hidden>
+    <p class="hint">Append-only. The day something happened and the moment it was written down are both kept, and shown apart.</p>
+    <div class="tablewrap">
+      <table class="board" id="register-table">
+        <thead><tr>
+          <th>Entry</th><th>Happened</th><th>Recorded</th><th>What</th><th>Part</th>
+          <th class="num">Qty</th><th>Out of</th><th>Into</th><th>Job / order</th><th>By</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="register-empty" hidden>Nothing has been recorded yet.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/movements.csv">Download the whole register as CSV</a>
+    </div>
+  </section>
+
+  <!-- ---------------- reorder levels ---------------- -->
+  <section class="panel" id="panel-levels" hidden>
+    <p class="hint">A reorder level is per van and per part. A part with no level set is not being watched by this tool, and is never reported as having enough — the parts with no level are listed underneath.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="l-part">Part</label>
+        <select id="l-part"></select>
+      </div>
+      <div class="field">
+        <label for="l-level">Reorder at <span class="hint">order when it falls to this</span></label>
+        <div class="inp"><input type="number" id="l-level" min="0" step="1" value="2"></div>
+      </div>
+      <div class="field">
+        <label for="l-topup">Top up to <span class="hint">optional; blank means back to the reorder level</span></label>
+        <div class="inp"><input type="number" id="l-topup" min="0" step="1"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="l-save">Set the level for this van</button>
+    </div>
+    <h3 class="sub">Levels set for this van</h3>
+    <div class="tablewrap">
+      <table class="board" id="levels-table">
+        <thead><tr><th>Part</th><th class="num">Reorder at</th><th class="num">Top up to</th><th class="num">On hand</th><th>State</th><th class="acts"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="levels-empty" hidden>No reorder levels are set for this van at all. Until one is, this tool is not watching anything on it.</p>
+    <h3 class="sub">In this van with no level set</h3>
+    <p class="hint">These are not parts the van has enough of. They are parts nobody has told this tool to watch.</p>
+    <div id="unwatched"></div>
+  </section>
+
+  <!-- ---------------- orders ---------------- -->
+  <section class="panel" id="panel-orders" hidden>
+    <p class="hint">A suggested quantity is the van's target, less what is on hand, less what is already outstanding on an open order — so the same shortfall is never ordered twice. Every line keeps the working it came from.</p>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="o-suggest">Work out an order for this van</button>
+    </div>
+    <div id="o-draft"></div>
+    <h3 class="sub">Orders</h3>
+    <div id="o-list"></div>
+    <p class="empty" id="o-empty" hidden>No purchase orders yet.</p>
+  </section>
+
+  <!-- ---------------- jobs ---------------- -->
+  <section class="panel" id="panel-jobs" hidden>
+    <p class="hint">What each job consumed, valued at what the parts cost on the day they were fitted. A corrected entry stays on the job's history and out of its total.</p>
+    <div id="jobs-list"></div>
+    <p class="empty" id="jobs-empty" hidden>No parts have been booked to a job yet.</p>
+  </section>
+
+  <!-- ---------------- reconciliation ---------------- -->
+  <section class="panel" id="panel-reconcile" hidden>
+    <p class="hint">Physical stock cannot go negative. If replaying the register takes a van below nought, a movement was missed or was recorded against the wrong van. Nothing here is guessed or clamped to nought: the shortfall is named and the balance is withheld until the missing movement is recorded.</p>
+    <div id="recon-list"></div>
+    <p class="empty" id="recon-empty" hidden>No shortfalls. Every balance in the register replays without going below nought.</p>
+  </section>
+
+  <!-- ---------------- setup ---------------- -->
+  <section class="panel" id="panel-setup" hidden>
+    <h3 class="sub">Vans and the store</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="v-id">Code</label>
+        <div class="inp"><input type="text" id="v-id" placeholder="VAN-03"></div>
+      </div>
+      <div class="field">
+        <label for="v-name">Name</label>
+        <div class="inp"><input type="text" id="v-name" placeholder="Van 3"></div>
+      </div>
+      <div class="field">
+        <label for="v-kind">Kind</label>
+        <select id="v-kind">
+          <option value="van">Van</option>
+          <option value="warehouse">Store or workshop</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="v-tech">Technician</label>
+        <div class="inp"><input type="text" id="v-tech" placeholder="who drives it"></div>
+      </div>
+      <div class="field">
+        <label for="v-trade">Trade <span class="hint">what this van is kitted out for</span></label>
+        <div class="inp"><input type="text" id="v-trade" placeholder="HVAC"></div>
+      </div>
+      <div class="field">
+        <label for="v-retired">Retired</label>
+        <select id="v-retired">
+          <option value="no">In service</option>
+          <option value="yes">Retired — takes no more stock in</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="v-save">Save van or store</button>
+      <button class="btn ghost" type="button" id="v-starter">Start with a store and two vans</button>
+    </div>
+    <div class="tablewrap">
+      <table class="board" id="vans-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Kind</th><th>Technician</th><th>Trade</th><th class="acts"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h3 class="sub">Parts</h3>
+    <p class="hint">The code is what goes on the bin label and what a scanner reads back, so it is limited to the printable characters a Code 128 barcode can carry.</p>
+    <div class="row3">
+      <div class="field">
+        <label for="p-code">Part code</label>
+        <div class="inp"><input type="text" id="p-code" placeholder="CAP-45"></div>
+      </div>
+      <div class="field">
+        <label for="p-name">Name</label>
+        <div class="inp"><input type="text" id="p-name" placeholder="Run capacitor 45uF"></div>
+      </div>
+      <div class="field">
+        <label for="p-unit">Unit</label>
+        <div class="inp"><input type="text" id="p-unit" placeholder="each"></div>
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="p-cost">Cost each <span class="hint" id="p-cost-hint"></span></label>
+        <div class="inp has-pre"><span class="pre" id="p-cost-sym">₹</span><input type="text" id="p-cost" inputmode="decimal" placeholder="480.00"></div>
+      </div>
+      <div class="field">
+        <label for="p-category">Category</label>
+        <div class="inp"><input type="text" id="p-category" placeholder="HVAC"></div>
+      </div>
+      <div class="field">
+        <label for="p-retired">Retired</label>
+        <select id="p-retired">
+          <option value="no">Stocked</option>
+          <option value="yes">Retired — no more to be ordered</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="p-save">Save part</button>
+    </div>
+    <div class="tablewrap">
+      <table class="board" id="parts-table">
+        <thead><tr><th>Code</th><th>Name</th><th>Unit</th><th class="num">Cost each</th><th>Category</th><th class="acts"></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="parts-empty" hidden>No parts yet. Add the ones your vans actually carry.</p>
+
+    <h3 class="sub">Bin labels</h3>
+    <p class="hint">A Code 128 barcode of the part code, with the part name and this van's reorder level printed above it. The encoder is this tool's own and has been checked against the structure the specification lays down — it has <strong>not</strong> been tested against a physical scanner. Print one and scan it with your own reader before you rely on it.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="lbl-part">Part</label>
+        <select id="lbl-part"></select>
+      </div>
+      <div class="field">
+        <label for="lbl-show">&nbsp;</label>
+        <button class="btn ghost" type="button" id="lbl-show">Show the label</button>
+      </div>
+    </div>
+    <div id="lbl-out"></div>
+
+    <h3 class="sub">The firm</h3>
+    <div class="row3">
+      <div class="field">
+        <label for="f-name">Business name</label>
+        <div class="inp"><input type="text" id="f-name" placeholder="your firm"></div>
+      </div>
+      <div class="field">
+        <label for="f-currency">Currency</label>
+        <select id="f-currency">
+          <option value="INR">Indian rupee (₹, paise)</option>
+          <option value="PHP">Philippine peso (₱, centavos)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-notes">Note</label>
+        <div class="inp"><input type="text" id="f-notes" placeholder="anything you want on the file"></div>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="f-save">Save settings</button>
+    </div>
+
+    <h3 class="sub">Where your data is</h3>
+    <p class="hint">One JSON file, written with owner-only permissions, at the path below. Back it up by copying that one file. Nothing leaves this machine.</p>
+    <p class="tag" id="data-file-full"></p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/service-van-parts-inventory/">About this tool</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

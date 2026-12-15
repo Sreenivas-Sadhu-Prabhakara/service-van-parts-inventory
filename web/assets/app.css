@@ -1,0 +1,119 @@
+/* Service-Van Parts Inventory — the few components the shared kit does not
+   carry: the state chips, the working behind a suggested quantity, the
+   reconciliation banner and the order cards. Built from the kit's own tokens,
+   so light and dark both work without a second set of colours. */
+
+.tabs { margin: 18px 0; }
+.panel { margin-bottom: 22px; }
+.panel h3.sub { margin: 26px 0 6px; font-size: .98rem; }
+.panel p.hint { font-size: .85rem; color: var(--ink-3); max-width: 76ch; margin: 0 0 12px; }
+
+.flash { font-size: .88rem; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); }
+.flash[data-level="bad"] { border-left: 3px solid var(--bad); color: var(--bad); }
+.flash[data-level="ok"] { border-left: 3px solid var(--ok); color: var(--ok); }
+
+.empty { font-size: .9rem; color: var(--ink-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+/* the van / recorded-by line above the tabs */
+.siteline { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: end; margin: 22px 0 0; }
+.siteline .field { margin: 0; }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+/* a shortfall is the loudest thing on the page */
+.recbanner { margin: 20px 0 0; font-size: .9rem; border-radius: 8px; padding: 12px 15px;
+  border: 1px solid color-mix(in srgb, var(--bad) 45%, var(--line)); border-left: 3px solid var(--bad);
+  background: color-mix(in srgb, var(--bad) 8%, var(--surface)); color: var(--bad); font-weight: 600; }
+
+/* counts strip */
+.counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+.counts .c { flex: 1 1 110px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface-2); padding: 10px 12px; }
+.counts .c .n { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.counts .c .l { font-size: .72rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+.counts .c.red { border-left: 3px solid var(--bad); }
+.counts .c.red .n { color: var(--bad); }
+.counts .c.amber { border-left: 3px solid var(--warn); }
+.counts .c.amber .n { color: var(--warn); }
+.counts .c.green { border-left: 3px solid var(--ok); }
+.counts .c.green .n { color: var(--ok); }
+.counts .c.grey { border-left: 3px solid var(--line-2); }
+
+/* state chip */
+.chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+  font-size: .72rem; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+  border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink-2); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--ink-3); }
+.chip.red { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--line)); }
+.chip.red::before { background: var(--bad); }
+.chip.amber { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, var(--line)); }
+.chip.amber::before { background: var(--warn); }
+.chip.green { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); }
+.chip.green::before { background: var(--ok); }
+.chip.grey { color: var(--ink-3); }
+
+/* tables */
+.tablewrap { overflow-x: auto; }
+table.board { width: 100%; min-width: 760px; border-collapse: collapse; font-size: .9rem; }
+table.board th, table.board td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.board th { font-size: .74rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .04em; }
+table.board td.num, table.board th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+table.board td.mono { font-family: var(--mono); font-size: .8rem; }
+table.board td .sub2 { display: block; font-size: .76rem; color: var(--ink-3); }
+table.board td.basis { font-size: .78rem; color: var(--ink-3); min-width: 220px; }
+table.board tr.bad td { background: color-mix(in srgb, var(--bad) 7%, transparent); }
+table.board tr.struck td.what, table.board tr.struck td.part { text-decoration: line-through; color: var(--ink-3); }
+table.board td.acts { white-space: nowrap; text-align: right; }
+table.board button { font: inherit; font-size: .76rem; cursor: pointer; padding: 4px 9px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+table.board button:hover { color: var(--ink); border-color: var(--ink-3); }
+table.board button.danger:hover { color: var(--bad); border-color: var(--bad); }
+
+/* scan result */
+.scanbox { border-radius: var(--radius); border: 1px solid var(--line); padding: 16px 18px; margin: 16px 0 0; }
+.scanbox.hit { border-color: color-mix(in srgb, var(--ok) 40%, var(--line)); background: color-mix(in srgb, var(--ok) 7%, var(--surface)); }
+.scanbox.miss { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
+.scanbox .k { font-size: .76rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
+.scanbox .v { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 4px; }
+.scanbox.miss .v { color: var(--bad); }
+.scanbox .sub { font-size: .9rem; color: var(--ink-2); }
+
+/* cards: an order, a job, a shortfall */
+.card2 { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface);
+  padding: 15px 17px; margin: 12px 0; border-left: 3px solid var(--line-2); }
+.card2.open { border-left-color: var(--tool); }
+.card2.bad { border-left-color: var(--bad); }
+.card2.done { border-left-color: var(--ok); }
+.card2 h4 { margin: 0 0 3px; font-size: .98rem; display: flex; gap: 9px; flex-wrap: wrap; align-items: baseline; }
+.card2 h4 .ref { font-family: var(--mono); }
+.card2 h4 .note2 { font-weight: 400; font-size: .8rem; color: var(--ink-3); }
+.card2 > p { margin: 3px 0 0; font-size: .85rem; color: var(--ink-2); }
+.card2 .btnrow { margin-top: 12px; }
+.card2 .recline { font-size: .88rem; color: var(--bad); }
+
+.draft { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2);
+  padding: 15px 17px; margin: 16px 0; border-top: 3px solid var(--tool); }
+.draft h4 { margin: 0 0 8px; font-size: 1rem; }
+.draft .sup { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+#lbl-out svg { background: #fff; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; max-width: 100%; }
+#lbl-out img { background: #fff; border: 1px solid var(--line); border-radius: 6px; margin: 10px 0; max-width: 100%; }
+
+#data-file { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 26ch; }
+#data-file-full { overflow-wrap: anywhere; white-space: pre-wrap; }
+
+@media (max-width: 680px) {
+  .row2, .row3, .siteline, .draft .sup { grid-template-columns: 1fr; }
+  .counts .c { flex-basis: calc(50% - 5px); }
+  #data-file { display: none; }
+  .brand .tag { display: none; }
+}
+
+@media print {
+  .tabs, .flash, .siteline, .btnrow, .topbar { display: none; }
+  .panel { border: none; padding: 0; margin: 0; }
+  .card2, .draft { break-inside: avoid; }
+  .hero .lede, .hero .who { display: none; }
+  .panel p.hint { display: none; }
+}
